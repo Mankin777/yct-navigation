@@ -135,20 +135,70 @@ const directory = [
   ['School / Faculty Office', 'School-level academic administration and general enquiries.', 'Exact names and arrangements may vary.']
 ];
 
-// ===== Directory links =====
-// Paste the official web address between the quotes when you have it, e.g. 'Library': 'https://...'
-// While it is empty, clicking the card only shows a "Button clicked" message.
-// The names must match the office names in the list above exactly.
-const directoryLinks = {
-  'Admissions Office': '',
-  'Bursary': '',
-  'Registry / Academic Records': '',
-  'Medical Centre': '',
-  'ICT Centre / Portal Support': '',
-  'Library': '',
-  'Student Affairs': '',
-  'Department Office': '',
-  'School / Faculty Office': ''
+// ===== Directory help cards =====
+// What students see when they click an office. Edit the words freely.
+// links: add or replace ['Button text', 'https://address'] pairs. place: a map location id from the list at the top of this file.
+// Sources: official YABATECH unit pages and the CITM 2023/2024 registration guide (checked December 2026). Confirm before each session.
+const directoryHelp = {
+  'Admissions Office': {
+    come: 'You need help with admission lists, screening, clearance, deferment or your student ID card.',
+    steps: ['Pay the acceptance fee on the portal and print the receipt.', 'Complete e-screening, then print your clearance slip once you are cleared.', 'Take your slip and documents to your screening officer at Admissions.'],
+    bring: 'Clearance slip, acceptance fee receipt, O’Level result, JAMB admission letter or ND result, birth certificate, testimonial and two reference letters (originals and photocopies).',
+    links: [['Admissions page', 'https://units.yabatech.edu.ng/index.php?unitid=352&haid=91bd1df0109eaf3432890ae1d87f0530&skid=352'], ['Student portal', 'https://portal.yabatech.edu.ng']]
+  },
+  'Bursary': {
+    come: 'You have a question about school fees, a payment or financial clearance.',
+    steps: ['Log in to the portal before paying school fees.', 'Write down your Remita (RRR) number.', 'Print and keep your receipt.'],
+    bring: 'Matric or application number, Remita (RRR) number and payment receipt.',
+    links: [['Payments page', 'https://yabatech.edu.ng/schfee.php']],
+    place: 'bursary'
+  },
+  'Registry / Academic Records': {
+    come: 'You need a transcript, a statement of result or result verification.',
+    steps: ['For a transcript, start with the online application.', 'For a statement of result, ask your department: Academic Records signs it and the department gives it out.'],
+    bring: 'Matric number, your programme and year, and any payment receipt.',
+    links: [['Academic Records page', 'https://units.yabatech.edu.ng/index.php?unitid=359&haid=f53a2c1aca7c1e08923a4547842c264a&skid=359'], ['Apply for transcript', 'https://portal.yabatech.edu.ng/transcript/']],
+    place: 'bursary'
+  },
+  'Medical Centre': {
+    come: 'You feel unwell or need medical screening.',
+    steps: ['Consultations are from 8:00 am to 4:00 pm.', 'Emergencies are attended to at any time.'],
+    bring: 'Student ID card or admission evidence, and your screening receipt if you have one.',
+    links: [['Medical Services page', 'https://units.yabatech.edu.ng/index.php?unitid=13&haid=3f8117c09afe49e75215ba35f1b04e60&skid=13']],
+    place: 'new-medical'
+  },
+  'ICT Centre / Portal Support': {
+    come: 'You cannot log in, your portal details are wrong or a portal page is not working.',
+    steps: ['New applicants sign in to the applicant portal with their JAMB or YCT application number.', 'Students sign in with their matric number.', 'The Centre for Information Technology and Management (CITM) runs the portal.'],
+    bring: 'Matric or application number and a screenshot of the error. Never share your password.',
+    links: [['Student portal', 'https://portal.yabatech.edu.ng'], ['CITM page', 'https://units.yabatech.edu.ng/index.php?haid=7b314f641efa15f1e661a26f52ab82a5&unitid=6']]
+  },
+  'Library': {
+    come: 'You want to register, borrow books or use e-resources and the computer lab.',
+    steps: ['Students and staff register with Reader’s Services.', 'Ask about the E-Resource Centre for online journals.'],
+    bring: 'Student ID card or proof of registration.',
+    links: [['Library website', 'https://library.yabatech.edu.ng/']],
+    place: 'library'
+  },
+  'Student Affairs': {
+    come: 'You need help with hostel, clubs, scholarships, counselling, sports or NYSC mobilisation (full-time HND).',
+    steps: ['Say which service you need: Welfare, Counselling, Sports or NYSC.'],
+    bring: 'Student ID card and any letter or form linked to your request.',
+    links: [['Students’ Affairs page', 'https://units.yabatech.edu.ng/index.php?unitid=354&haid=f4fe28f7dd11f440abd5299a9c0c978b&skid=354']],
+    place: 'student-affairs'
+  },
+  'Department Office': {
+    come: 'You have a question about courses, lectures, results or departmental registration.',
+    steps: ['Go to your own department.', 'Ask your course adviser before changing your course list.'],
+    bring: 'Matric number, course form and fee receipt.',
+    links: []
+  },
+  'School / Faculty Office': {
+    come: 'Your issue concerns your whole School, or your department has referred you.',
+    steps: ['New students submit their files to the School Officer after course registration.'],
+    bring: 'Your registration file and printouts.',
+    links: []
+  }
 };
 
 const faqs = [
@@ -405,16 +455,44 @@ function toggleTick(kind, index, isOn) {
   kind === 'steps' ? renderSteps() : renderDocuments();
 }
 
-// A card with a link opens the site in a new tab; a card without one is a plain button.
 function directoryCard(item) {
   const [name, description, note] = item;
-  const url = (directoryLinks[name] || '').trim();
   const icon = ['📋','💳','📁','🏥','💻','📚','🤝','🎓','🏢'][directory.indexOf(item)];
-  const inner = `<span class="card-icon" aria-hidden="true">${icon}</span><span class="directory-name">${escapeHtml(name)}</span><span class="directory-text">${escapeHtml(description)}</span><small>${escapeHtml(note)}</small>`;
-  return url
-    ? `<a class="directory-card" href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer">${inner}</a>`
-    : `<button type="button" class="directory-card" data-office="${escapeHtml(name)}">${inner}</button>`;
+  return `<button type="button" class="directory-card" data-office="${escapeHtml(name)}" aria-haspopup="dialog"><span class="card-icon" aria-hidden="true">${icon}</span><span class="directory-name">${escapeHtml(name)}</span><span class="directory-text">${escapeHtml(description)}</span><small>${escapeHtml(note)}</small></button>`;
 }
+
+// The pop-up is built once and refilled for whichever office was clicked.
+const officeDialog = document.createElement('dialog');
+officeDialog.className = 'office-dialog';
+officeDialog.setAttribute('aria-labelledby', 'office-title');
+document.body.appendChild(officeDialog);
+
+function openOffice(name) {
+  const help = directoryHelp[name];
+  if (!help) return;
+  const links = help.links.map(([label, url]) => `<a class="button button-small" href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(label)} ↗</a>`).join('');
+  const map = help.place ? `<button type="button" class="button button-small" data-place="${help.place}">Show on map</button>` : '';
+  officeDialog.innerHTML = `<h3 id="office-title">${escapeHtml(name)}</h3>
+    <p><strong>Come here if:</strong> ${escapeHtml(help.come)}</p>
+    <p><strong>What to do:</strong></p><ol>${help.steps.map(step => `<li>${escapeHtml(step)}</li>`).join('')}</ol>
+    <p><strong>Bring:</strong> ${escapeHtml(help.bring)}</p>
+    <p class="office-contact">General College line: <a href="tel:+2347037431055">+234 703 743 1055</a><br>Email: <a href="mailto:registrar@yabatech.edu.ng">registrar@yabatech.edu.ng</a></p>
+    <div class="office-actions">${map}${links}<button type="button" class="text-button" data-close>Close</button></div>`;
+  officeDialog.showModal();
+  officeDialog.scrollTop = 0;
+}
+
+officeDialog.addEventListener('click', event => {
+  if (event.target === officeDialog || event.target.closest('[data-close]')) { officeDialog.close(); return; }
+  const mapButton = event.target.closest('[data-place]');
+  if (!mapButton) return;
+  officeDialog.close();
+  const destination = el('destination');
+  destination.value = mapButton.dataset.place;
+  destination.dispatchEvent(new Event('change'));
+  destination.closest('section').scrollIntoView({ behavior: 'smooth' });
+  showToast('Destination selected. Choose where you are starting from.');
+});
 
 function renderDirectory(filter = '') {
   const query = filter.trim().toLowerCase();
@@ -618,7 +696,7 @@ el('clear-documents').addEventListener('click', () => { if (!profileKey()) { sho
 el('directory-search').addEventListener('input', event => renderDirectory(event.target.value));
 el('directory-grid').addEventListener('click', event => {
   const card = event.target.closest('button[data-office]');
-  if (card) showToast(`Button clicked: ${card.dataset.office}`);
+  if (card) openOffice(card.dataset.office);
 });
 
 // The sticky header is taller on phones/tablets (brand row + section tabs). Measure it so jumps to a
