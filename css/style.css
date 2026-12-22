@@ -200,3 +200,9 @@ input[type=search]{-webkit-appearance:none;appearance:none}
   .site-header{padding-top:calc(5px + env(safe-area-inset-top));row-gap:5px}
 }
 
+
+/* ===== Clickable directory cards ===== */
+.directory-card{display:flex;flex-direction:column;align-items:flex-start;gap:8px;width:100%;font:inherit;text-align:left;text-decoration:none;color:var(--ink);cursor:pointer}
+.directory-card:focus-visible{outline:3px solid var(--green);outline-offset:2px}
+.directory-name{font-weight:800;font-size:1.05rem}
+.directory-text{color:#5d6a5e;font-size:.88rem}
