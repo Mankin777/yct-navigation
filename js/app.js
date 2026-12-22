@@ -135,6 +135,22 @@ const directory = [
   ['School / Faculty Office', 'School-level academic administration and general enquiries.', 'Exact names and arrangements may vary.']
 ];
 
+// ===== Directory links =====
+// Paste the official web address between the quotes when you have it, e.g. 'Library': 'https://...'
+// While it is empty, clicking the card only shows a "Button clicked" message.
+// The names must match the office names in the list above exactly.
+const directoryLinks = {
+  'Admissions Office': '',
+  'Bursary': '',
+  'Registry / Academic Records': '',
+  'Medical Centre': '',
+  'ICT Centre / Portal Support': '',
+  'Library': '',
+  'Student Affairs': '',
+  'Department Office': '',
+  'School / Faculty Office': ''
+};
+
 const faqs = [
   ['Where can I confirm admission requirements?', 'Use the official YABATECH portal and current admission notices. Requirements may differ by programme and admission year.'],
   ['How do I know which documents to bring?', 'Follow the current instructions for your admission category and ask the relevant office if anything is unclear. This checklist is only a general reminder.'],
@@ -389,11 +405,22 @@ function toggleTick(kind, index, isOn) {
   kind === 'steps' ? renderSteps() : renderDocuments();
 }
 
+// A card with a link opens the site in a new tab; a card without one is a plain button.
+function directoryCard(item) {
+  const [name, description, note] = item;
+  const url = (directoryLinks[name] || '').trim();
+  const icon = ['📋','💳','📁','🏥','💻','📚','🤝','🎓','🏢'][directory.indexOf(item)];
+  const inner = `<span class="card-icon" aria-hidden="true">${icon}</span><span class="directory-name">${escapeHtml(name)}</span><span class="directory-text">${escapeHtml(description)}</span><small>${escapeHtml(note)}</small>`;
+  return url
+    ? `<a class="directory-card" href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer">${inner}</a>`
+    : `<button type="button" class="directory-card" data-office="${escapeHtml(name)}">${inner}</button>`;
+}
+
 function renderDirectory(filter = '') {
   const query = filter.trim().toLowerCase();
   const filtered = directory.filter(item => item.join(' ').toLowerCase().includes(query));
   el('directory-grid').innerHTML = filtered.length ? filtered.map((item, index) => `
-    <article class="directory-card"><span class="card-icon">${['📋','💳','📁','🏥','💻','📚','🤝','🎓','🏢'][directory.indexOf(item)]}</span><h3>${escapeHtml(item[0])}</h3><p>${escapeHtml(item[1])}</p><small>${escapeHtml(item[2])}</small></article>`).join('') : '<p class="notice">No matching service found. Try another search.</p>';
+    ${directoryCard(item)}`).join('') : '<p class="notice">No matching service found. Try another search.</p>';
 }
 
 function renderFaqs() {
@@ -589,6 +616,10 @@ function renderAudioGuide() {
 el('reset-steps').addEventListener('click', () => { if (!profileKey()) { showToast('Choose your category and level first.'); return; } guideState.steps[profileKey()] = []; saveGuideState(); renderSteps(); showToast('Registration checklist reset.'); });
 el('clear-documents').addEventListener('click', () => { if (!profileKey()) { showToast('Choose your category and level first.'); return; } guideState.docs[profileKey()] = []; saveGuideState(); renderDocuments(); showToast('Document checklist cleared.'); });
 el('directory-search').addEventListener('input', event => renderDirectory(event.target.value));
+el('directory-grid').addEventListener('click', event => {
+  const card = event.target.closest('button[data-office]');
+  if (card) showToast(`Button clicked: ${card.dataset.office}`);
+});
 
 // The sticky header is taller on phones/tablets (brand row + section tabs). Measure it so jumps to a
 // section never leave its title hidden underneath.
