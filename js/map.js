@@ -31,6 +31,7 @@ let personTrail = null;
 let personInfo = null;
 let personGlideFrame = null;
 let routePersonPosition = null;
+let routeIntent = null;          // the route the visitor last asked for (by pressing Find, or via a person / code)
 let mapRouteWaiting = false;     // a route was asked for while the map was still closed
 let pendingFocusId = null;       // a place to show as soon as the map opens
 let fallbackCasing = null;   // where the person was when the current route was drawn
@@ -87,13 +88,14 @@ function initMap() {
     markerById[location.id] = item;
   });
   updateMapStatus('Interactive map loaded', true);
-  document.getElementById('route-result').textContent = 'Map loaded. Choose a starting point and a destination to see the route.';
+  const routeWasRequested = mapRouteWaiting;                          // the map opened because a route was asked for
+  if (!routeWasRequested) document.getElementById('route-result').textContent = 'Map loaded. Choose a starting point and a destination, then press “Find walking route”.';
   renderUserMarker(); centreOnUserFirstTime(); updatePanel();          // show the tracker if a fix already arrived
   renderPerson();                                                      // and the person, if one was located before the map loaded
   mapRouteWaiting = false;
   if (person) centreOnPerson();
   if (pendingFocusId) { const id = pendingFocusId; pendingFocusId = null; focusPlace(id); }
-  if (typeof window.autoRoute === 'function') window.autoRoute();       // draw the route if both lists were already filled in
+  if (routeWasRequested && typeof window.autoRoute === 'function') window.autoRoute();       // draw the route that was asked for (never one that was only picked)
 }
 
 function escapeMapText(value) {
@@ -122,6 +124,7 @@ function requestCampusRoute(sourceId, destinationId, options = {}) {
   const source = usingMe ? null : findLocation(sourceId);
   const destination = findLocation(destinationId);
   if (!destination || (!usingMe && !source)) { showRouteNote('Please select valid locations.', true); return; }
+  routeIntent = { sourceId, destinationId };
   if (!campusMap) {                                      // no button press needed: the map opens by itself
     mapRouteWaiting = true;
     showRouteNote('Opening the map… your route will appear as soon as it is ready.', false);
@@ -614,15 +617,14 @@ function updatePanel() {
 // While "Me" is the starting point: draw the route as soon as the first position arrives, then
 // quietly refresh it every ~15 s once you have moved about 25 m (keeps Google usage modest).
 function refreshMeRoute() {
-  const sourceId = document.getElementById('source')?.value;
-  const destinationId = document.getElementById('destination')?.value;
-  if (sourceId !== '__current__' || !destinationId || !lastFix) return;
+  const intent = routeIntent;                                   // only a route the visitor asked for is kept up to date
+  if (!intent || intent.sourceId !== '__current__' || !lastFix) return;
   if (unusable) { showRouteNote(UNUSABLE_TEXT, true); return; }
   if (offCampus) { showRouteNote(OFF_CAMPUS_TEXT + ' Or choose a campus starting point.', true); return; }
   if (!campusMap) return;
-  const sameRoute = activeRoute && activeRoute.sourceId === '__current__' && activeRoute.destinationId === destinationId;
+  const sameRoute = activeRoute && activeRoute.sourceId === '__current__' && activeRoute.destinationId === intent.destinationId;
   const moved = lastRouteOrigin ? distanceMeters(lastRouteOrigin, lastFix) : Infinity;
-  if (!sameRoute || (moved > 25 && Date.now() - lastRouteTime > 15000)) requestCampusRoute('__current__', destinationId, { silent: !!sameRoute });
+  if (!sameRoute || (moved > 25 && Date.now() - lastRouteTime > 15000)) requestCampusRoute('__current__', intent.destinationId, { silent: !!sameRoute });
 }
 
 window.startTracking = startTracking;
@@ -808,7 +810,7 @@ function routeToPerson() {
   const source = document.getElementById('source'), destination = document.getElementById('destination');
   destination.value = PERSON_ID;
   if (!source.value) source.value = '__current__';              // start from Me unless a starting point was already chosen
-  destination.dispatchEvent(new Event('change'));
+  if (typeof window.autoRoute === 'function') window.autoRoute();   // an explicit person action: draw the route now
 }
 
 function clearPerson() {

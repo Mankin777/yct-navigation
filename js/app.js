@@ -52,26 +52,76 @@ window.campusLocations = campusLocations;
 
 const studentTypes = [
   { icon: '🎓', title: 'Aspiring student', description: 'Start by checking current admission requirements, application deadlines and course information through official channels.' },
-  { icon: '✅', title: 'Newly admitted', description: 'Confirm acceptance, clearance, fee and registration steps for your admission year before making payments.' },
-  { icon: '🔄', title: 'Returning student', description: 'Check current fee instructions, course registration dates and academic announcements.' },
+  { icon: '✅', title: 'Newly admitted', description: 'Confirm acceptance, clearance, fee and registration steps for your admission year before making payments.', profile: 'new' },
+  { icon: '🔄', title: 'Returning student', description: 'Check current fee instructions, course registration dates and academic announcements.', profile: 'returning' },
   { icon: '👋', title: 'Visitor or parent', description: 'Use the directory as a starting point and confirm appointments and office locations before travelling.' }
 ];
 
-const registrationSteps = [
-  ['Admission confirmation', 'Check your admission status and follow the current official acceptance instructions.'],
-  ['Acceptance requirements', 'Confirm whether an acceptance fee or acceptance process applies to your admission.'],
-  ['School fee instructions', 'Verify the approved fee schedule and official payment channel before paying.'],
-  ['Medical clearance', 'Confirm whether medical screening is required and where it is conducted.'],
-  ['Document verification', 'Check which original documents and copies your admission category requires.'],
-  ['Departmental registration', 'Contact your department for current departmental instructions.'],
-  ['Course registration', 'Use the official portal and confirm your approved course list.'],
-  ['Student identity card', 'Check the current student ID application or collection procedure.'],
-  ['Final confirmation', 'Keep copies of receipts and completed forms, and verify that your registration is complete.']
+// The first menu picks the category; the second menu only offers the levels that belong to it.
+const studentGroups = {
+  new: { label: 'New intake', levels: ['ND 1', 'HND 1'] },
+  returning: { label: 'Returning student', levels: ['ND 2', 'HND 2'] }
+};
+
+// These lists follow what past YABATECH registration notices typically asked for. They are a planning aid:
+// the College can change them every session, so always confirm on the official portal.
+const newIntakeSteps = [
+  ['Confirm your admission', 'Check the admission list or portal for your name, then follow the current official instructions for your admission.'],
+  ['Pay the acceptance fee', 'Use the official payment portal, then print the receipt (Remita) and keep it safe.'],
+  ['Complete online screening (e-screening)', 'Log in to the portal, update your biodata and upload your documents.'],
+  ['Wait for online clearance', 'Check the portal regularly. Once you are cleared, print your clearance slip.'],
+  ['Physical clearance at the Admissions Office', 'Go with your clearance slip and the original documents when the College schedules you.'],
+  ['Pre-entry medical screening', 'Complete the medical screening and keep the receipt.'],
+  ['Pay school fees', 'Pay only after clearance, using the approved fee schedule and the official payment channel.'],
+  ['Matriculation number and course registration', 'Generate your matric number, then register your courses on the student portal.'],
+  ['Student identity card', 'Check the current ID card capture and collection procedure.'],
+  ['Final confirmation', 'Keep copies of receipts and completed forms, and confirm that your registration is complete.']
+];
+const hndIntakeSteps = newIntakeSteps.map((step, index) => index === 2
+  ? ['Complete online screening (e-screening)', 'Log in to the portal, update your biodata and upload your documents, including your ND result, transcript payment evidence and Industrial Training (IT) letter.']
+  : step);
+const returningSteps = [
+  ['Check dates and fee instructions', 'Read the latest official announcements for your level: fee schedule, registration dates and deadlines.'],
+  ['Pay school fees', 'Use the approved fee schedule and the official payment channel, and keep every receipt.'],
+  ['Log in to the student portal', 'Use your matriculation number and your own password. Never share your password.'],
+  ['Register your courses', 'Choose your approved course list for the semester, submit it, and print the course form.'],
+  ['Departmental registration and levies', 'Confirm any department fees or instructions with your department office.'],
+  ['Student identity card', 'Check how to validate or replace your ID card for this session.'],
+  ['Final-year requirements (if you are graduating)', 'Ask your department about your project, final clearance and alumni dues, and when each is due.'],
+  ['Final confirmation', 'Keep copies of receipts and printouts, and confirm that your registration is complete.']
 ];
 
-const documents = [
-  'Admission letter (if applicable)', 'JAMB result or admission evidence (if applicable)', 'O’Level result(s)', 'Birth certificate or age declaration', 'Local government / state of origin certificate (if requested)', 'Recent passport photographs', 'Payment receipts (where applicable)', 'Student biodata or registration form', 'Course registration form or slip', 'Medical documents (if requested)', 'Identification document', 'Photocopies of documents requested by the College'
+const newIntakeCommonDocuments = [
+  'Acceptance fee receipt (Remita printout)',
+  'O’Level result(s) and the result-verification printout (WAEC / NECO / NABTEB)',
+  'Secondary school testimonial',
+  'Birth certificate or age declaration',
+  'Two reference letters from a recognised authority',
+  'Data form / biodata printout from the portal',
+  'Payment history and other payment receipts',
+  'Medical screening receipt',
+  'Clearance slip (print it after online clearance)',
+  'Recent passport photographs',
+  'Local government / state of origin certificate (if requested)'
 ];
+const stepsByProfile = {
+  'new|ND 1': newIntakeSteps,
+  'new|HND 1': hndIntakeSteps,
+  'returning|ND 2': returningSteps,
+  'returning|HND 2': returningSteps
+};
+const documentsByProfile = {
+  'new|ND 1': ['JAMB ND admission letter or admission evidence', ...newIntakeCommonDocuments],
+  'new|HND 1': ['ND result (statement of result)', 'Evidence of payment for your ND transcript', 'ND certificate receipt (if requested)', 'Industrial Training (IT) completion letter', ...newIntakeCommonDocuments],
+  'returning|ND 2': [
+    'Statement of result for your ND 1 session', 'School fees payment receipt for this session', 'Course registration printout (approved course list)',
+    'Student ID card', 'Department levy receipts (if any)', 'SIWES / Industrial Training documents (if your programme requires them)',
+    'Final-year clearance items when requested (project fee, alumni dues)', 'Recent passport photographs'],
+  'returning|HND 2': [
+    'Statement of result for your HND 1 session', 'School fees payment receipt for this session', 'Course registration printout (approved course list)',
+    'Student ID card', 'Department and project fee receipts (if any)',
+    'Final-year clearance items when requested (project fee, alumni dues)', 'Recent passport photographs']
+};
 
 const directory = [
   ['Admissions Office', 'Admission enquiries, application status and admission documentation.', 'Confirm the current office location.'],
@@ -103,9 +153,29 @@ const events = [
   { title: 'Campus Club Showcase', date: '2026-11-20T12:00:00', venue: 'Venue to be confirmed', type: 'DEMO EVENT', description: 'Sample event card for clubs, societies and student activities.' }
 ];
 
-const checkedSteps = new Set();
-const checkedDocuments = new Set();
+// What the student picked and ticked. Ticks are kept separately for each category + level and saved in this browser.
+const GUIDE_STORAGE_KEY = 'yct-guide-v1';
+const guideState = { type: '', level: '', steps: {}, docs: {} };
 let activeStudentType = '';
+
+function profileKey() { return guideState.type && guideState.level ? `${guideState.type}|${guideState.level}` : ''; }
+function currentSteps() { return stepsByProfile[profileKey()] || []; }
+function currentDocuments() { return documentsByProfile[profileKey()] || []; }
+function ticked(kind) { const key = profileKey(); return new Set((guideState[kind][key] || [])); }
+function saveGuideState() { try { window.localStorage.setItem(GUIDE_STORAGE_KEY, JSON.stringify(guideState)); } catch (error) { /* private mode: it just will not be remembered */ } }
+
+function loadGuideState() {
+  try {
+    const saved = JSON.parse(window.localStorage.getItem(GUIDE_STORAGE_KEY) || 'null');
+    if (!saved || !studentGroups[saved.type]) return;
+    guideState.type = saved.type;
+    guideState.level = studentGroups[saved.type].levels.includes(saved.level) ? saved.level : '';
+    ['steps', 'docs'].forEach(kind => Object.entries(saved[kind] || {}).forEach(([key, list]) => {
+      const total = (kind === 'steps' ? stepsByProfile : documentsByProfile)[key];
+      if (total && Array.isArray(list)) guideState[kind][key] = list.filter(index => Number.isInteger(index) && index >= 0 && index < total.length);
+    }));
+  } catch (error) { /* ignore a damaged or unavailable store */ }
+}
 let toastTimeout;
 
 function el(id) { return document.getElementById(id); }
@@ -211,40 +281,112 @@ function showToast(message) {
 }
 
 function renderStudentTypes() {
-  el('student-type-grid').innerHTML = studentTypes.map((item, index) => `
-    <button type="button" class="student-card ${activeStudentType === item.title ? 'selected' : ''}" data-student-type="${index}" aria-pressed="${activeStudentType === item.title}">
+  el('student-type-grid').innerHTML = studentTypes.map((item, index) => {
+    const selected = item.profile ? item.profile === guideState.type : activeStudentType === item.title;
+    return `
+    <button type="button" class="student-card ${selected ? 'selected' : ''}" data-student-type="${index}" aria-pressed="${selected}">
       <span class="card-icon">${item.icon}</span><strong>${escapeHtml(item.title)}</strong><span>${escapeHtml(item.description)}</span>
-    </button>`).join('');
+    </button>`;
+  }).join('');
   document.querySelectorAll('[data-student-type]').forEach(button => button.addEventListener('click', () => {
-    activeStudentType = studentTypes[Number(button.dataset.studentType)].title;
-    renderStudentTypes(); showToast(`Guide selected: ${activeStudentType}`);
+    const item = studentTypes[Number(button.dataset.studentType)];
+    activeStudentType = item.title;
+    if (item.profile) setProfile('type', item.profile);          // the matching cards also fill in the category menu
+    else renderStudentTypes();
+    showToast(`Guide selected: ${item.title}`);
   }));
+}
+
+// ---- the two linked menus (category -> level), shown in both the Student guide and the Checklist sections ----
+function profileSummary() {
+  return profileKey()
+    ? `Showing the steps and documents for: ${studentGroups[guideState.type].label} · ${guideState.level}. These follow past registration notices, so confirm the current list on the official portal.`
+    : 'Choose your category, then your level, to see only the steps and documents that apply to you.';
+}
+
+function renderProfilePickers() {
+  const active = document.activeElement && document.activeElement.dataset ? { host: document.activeElement.closest('[data-picker]')?.id, field: document.activeElement.dataset.profile } : null;
+  const levels = guideState.type ? studentGroups[guideState.type].levels : [];
+  document.querySelectorAll('[data-picker]').forEach(host => {
+    host.innerHTML = `
+      <div class="profile-picker">
+        <label>Student category
+          <select data-profile="type">
+            <option value="">Choose category</option>
+            ${Object.entries(studentGroups).map(([key, group]) => `<option value="${key}" ${guideState.type === key ? 'selected' : ''}>${escapeHtml(group.label)}</option>`).join('')}
+          </select>
+        </label>
+        <label>Level
+          <select data-profile="level" ${guideState.type ? '' : 'disabled'}>
+            <option value="">${guideState.type ? 'Choose level' : 'Choose a category first'}</option>
+            ${levels.map(level => `<option value="${level}" ${guideState.level === level ? 'selected' : ''}>${level}</option>`).join('')}
+          </select>
+        </label>
+      </div>
+      <p class="profile-note" aria-live="polite">${escapeHtml(profileSummary())}</p>`;
+  });
+  document.querySelectorAll('[data-profile]').forEach(select => select.addEventListener('change', () => setProfile(select.dataset.profile, select.value)));
+  if (active && active.host && active.field) { const back = document.querySelector(`#${active.host} [data-profile="${active.field}"]`); if (back && !back.disabled) back.focus(); }
+}
+
+function setProfile(field, value) {
+  if (field === 'type') {
+    guideState.type = studentGroups[value] ? value : '';
+    if (!guideState.type || !studentGroups[guideState.type].levels.includes(guideState.level)) guideState.level = '';     // levels differ between categories
+  } else if (studentGroups[guideState.type] && studentGroups[guideState.type].levels.includes(value)) {
+    guideState.level = value;
+  } else { guideState.level = ''; }
+  saveGuideState();
+  renderProfilePickers(); renderStudentTypes(); renderSteps(); renderDocuments();
 }
 
 function renderSteps() {
-  el('steps-list').innerHTML = registrationSteps.map((step, index) => `
-    <label class="step-row ${checkedSteps.has(index) ? 'complete' : ''}">
-      <input type="checkbox" data-step="${index}" ${checkedSteps.has(index) ? 'checked' : ''}>
-      <span class="step-number">${checkedSteps.has(index) ? '✓' : index + 1}</span>
+  const steps = currentSteps(), done = ticked('steps');
+  const box = el('steps-list');
+  if (!steps.length) {
+    box.innerHTML = '<p class="notice">Choose your student category and level above to see the registration steps that apply to you.</p>';
+    el('progress-label').textContent = 'Choose category and level';
+    el('progress-bar').style.width = '0%';
+    return;
+  }
+  box.innerHTML = steps.map((step, index) => `
+    <label class="step-row ${done.has(index) ? 'complete' : ''}">
+      <input type="checkbox" data-step="${index}" ${done.has(index) ? 'checked' : ''}>
+      <span class="step-number">${done.has(index) ? '✓' : index + 1}</span>
       <span class="step-copy"><strong>${escapeHtml(step[0])}</strong><small>${escapeHtml(step[1])}</small></span>
     </label>`).join('');
-  document.querySelectorAll('[data-step]').forEach(input => input.addEventListener('change', () => {
-    const index = Number(input.dataset.step); input.checked ? checkedSteps.add(index) : checkedSteps.delete(index); renderSteps();
-  }));
-  const count = checkedSteps.size; el('progress-label').textContent = `${count} of ${registrationSteps.length} complete`;
-  el('progress-bar').style.width = `${count / registrationSteps.length * 100}%`;
+  box.querySelectorAll('[data-step]').forEach(input => input.addEventListener('change', () => toggleTick('steps', Number(input.dataset.step), input.checked)));
+  el('progress-label').textContent = `${done.size} of ${steps.length} complete`;
+  el('progress-bar').style.width = `${done.size / steps.length * 100}%`;
 }
 
 function renderDocuments() {
-  el('documents-list').innerHTML = documents.map((documentName, index) => `
-    <label class="document-row ${checkedDocuments.has(index) ? 'complete' : ''}"><input type="checkbox" data-document="${index}" ${checkedDocuments.has(index) ? 'checked' : ''}><span>${escapeHtml(documentName)}</span></label>`).join('');
-  document.querySelectorAll('[data-document]').forEach(input => input.addEventListener('change', () => {
-    const index = Number(input.dataset.document); input.checked ? checkedDocuments.add(index) : checkedDocuments.delete(index); renderDocuments();
-  }));
-  const count = checkedDocuments.size, percent = Math.round(count / documents.length * 100);
-  el('docs-count').textContent = `${count} ready`; el('docs-percent').textContent = `${percent}%`;
+  const docs = currentDocuments(), done = ticked('docs');
+  const box = el('documents-list');
+  if (!docs.length) {
+    box.innerHTML = '<p class="notice">Choose your student category and level above to see the documents that apply to you.</p>';
+    el('docs-count').textContent = '0 ready'; el('docs-percent').textContent = '0%';
+    el('docs-ring').style.setProperty('--progress', '0deg');
+    el('docs-summary').textContent = 'Your list appears here once you choose a category and level.';
+    return;
+  }
+  box.innerHTML = docs.map((name, index) => `
+    <label class="document-row ${done.has(index) ? 'complete' : ''}"><input type="checkbox" data-document="${index}" ${done.has(index) ? 'checked' : ''}><span>${escapeHtml(name)}</span></label>`).join('');
+  box.querySelectorAll('[data-document]').forEach(input => input.addEventListener('change', () => toggleTick('docs', Number(input.dataset.document), input.checked)));
+  const percent = Math.round(done.size / docs.length * 100);
+  el('docs-count').textContent = `${done.size} ready`; el('docs-percent').textContent = `${percent}%`;
   el('docs-ring').style.setProperty('--progress', `${percent * 3.6}deg`);
-  el('docs-summary').textContent = count === documents.length ? 'All items on this general reminder list are ticked. Confirm the official requirements.' : `${count} of ${documents.length} reminder items marked ready.`;
+  el('docs-summary').textContent = done.size === docs.length
+    ? 'Everything on this list is ticked. Confirm the official requirements before you go.'
+    : `${done.size} of ${docs.length} items marked ready for ${studentGroups[guideState.type].label} · ${guideState.level}.`;
+}
+
+function toggleTick(kind, index, isOn) {
+  const key = profileKey(), set = ticked(kind);
+  isOn ? set.add(index) : set.delete(index);
+  guideState[kind][key] = [...set].sort((a, b) => a - b);
+  saveGuideState();
+  kind === 'steps' ? renderSteps() : renderDocuments();
 }
 
 function renderDirectory(filter = '') {
@@ -286,7 +428,9 @@ el('route-form').addEventListener('submit', event => {
   const source = el('source').value, destination = el('destination').value;
   if (!source || !destination) { el('route-result').textContent = 'Please choose both a starting point and a destination.'; return; }
   if (source === destination) { el('route-result').textContent = 'Choose two different locations to request a route.'; return; }
-  if (typeof window.requestCampusRoute === 'function') { window.requestCampusRoute(source, destination); }
+  renderAudioGuide();
+  if (typeof window.startTracking === 'function') window.startTracking();      // asks for location access immediately
+  if (typeof window.requestCampusRoute === 'function') { window.requestCampusRoute(source, destination); }      // opens the map, draws the route, writes the directions
   else {
     const a = campusLocations.find(item => item.id === source), b = campusLocations.find(item => item.id === destination);
     el('route-result').innerHTML = `<strong>Route preview</strong><br>From: ${escapeHtml(a.name)}<br>To: ${escapeHtml(b.name)}<br><br>The interactive map is not configured. No distance or walking time has been estimated. Configure the Maps API key and verify the campus coordinates to calculate a real route.`;
@@ -294,7 +438,7 @@ el('route-form').addEventListener('submit', event => {
   }
 });
 
-// Picking a starting point and a destination draws the route straight away.
+// Draws the route for the two chosen places. Used by the person / meeting-code tools and when the map finishes opening for a requested route.
 function autoRoute() {
   const source = el('source').value, destination = el('destination').value;
   renderAudioGuide();
@@ -304,15 +448,25 @@ function autoRoute() {
   if (typeof window.requestCampusRoute === 'function') window.requestCampusRoute(source, destination);
 }
 window.autoRoute = autoRoute;
-el('source').addEventListener('change', autoRoute);
-el('destination').addEventListener('change', autoRoute);
+// Choosing a start and a destination only prepares the route. Nothing opens or draws until "Find walking route" is pressed.
+function onSelectionChange() {
+  renderAudioGuide();
+  const source = el('source').value, destination = el('destination').value;
+  if (!source || !destination) return;
+  el('route-result').textContent = source === destination
+    ? 'Choose two different locations.'
+    : 'Press “Find walking route” to see the route on the map and the directions.';
+}
+el('source').addEventListener('change', onSelectionChange);
+el('destination').addEventListener('change', onSelectionChange);
 
 el('use-location').addEventListener('click', () => {
   if (!navigator.geolocation) { showToast('This browser does not support location access.'); return; }
   showToast('Requesting your location permission…');
   el('source').value = '__current__';
-  autoRoute();
-  if (typeof window.loadMap === 'function') window.loadMap();     // show the map and where you are
+  onSelectionChange();
+  if (typeof window.startTracking === 'function') window.startTracking();   // asks for location access
+  if (typeof window.loadMap === 'function') window.loadMap();               // shows the map and where you are (no route yet)
 });
 
 // ---- Place search: type a name, pick a match, then use it as your start or your destination ----
@@ -342,8 +496,8 @@ function choosePlace(location, role) {
   el('place-search-input').value = '';
   el('place-search-results').textContent = '';
   el('place-search-results').hidden = true;
-  el('place-search-note').textContent = `${role === 'start' ? 'Starting point' : 'Destination'} set to ${location.name}.`;
-  if (!other.value && window.YCTMap && window.YCTMap.focusPlace) window.YCTMap.focusPlace(location.id);
+  el('place-search-note').textContent = `${role === 'start' ? 'Starting point' : 'Destination'} set to ${location.name}. ` +
+    (other.value ? 'Press “Find walking route” to see the route.' : `Now choose ${role === 'start' ? 'a destination' : 'a starting point'}, then press “Find walking route”.`);
 }
 
 function placeResultRow(location) {
@@ -432,8 +586,8 @@ function renderAudioGuide() {
   }
 }
 
-el('reset-steps').addEventListener('click', () => { checkedSteps.clear(); renderSteps(); showToast('Registration checklist reset.'); });
-el('clear-documents').addEventListener('click', () => { checkedDocuments.clear(); renderDocuments(); showToast('Document checklist cleared.'); });
+el('reset-steps').addEventListener('click', () => { if (!profileKey()) { showToast('Choose your category and level first.'); return; } guideState.steps[profileKey()] = []; saveGuideState(); renderSteps(); showToast('Registration checklist reset.'); });
+el('clear-documents').addEventListener('click', () => { if (!profileKey()) { showToast('Choose your category and level first.'); return; } guideState.docs[profileKey()] = []; saveGuideState(); renderDocuments(); showToast('Document checklist cleared.'); });
 el('directory-search').addEventListener('input', event => renderDirectory(event.target.value));
 
 // The sticky header is taller on phones/tablets (brand row + section tabs). Measure it so jumps to a
@@ -470,7 +624,7 @@ if ('IntersectionObserver' in window) {
 }
 navLinks.forEach(link => link.addEventListener('click', () => setActiveTab(link.hash)));
 
-populateLocationSelects(); renderAudioGuide(); renderStudentTypes(); renderSteps(); renderDocuments(); renderDirectory(); renderFaqs(); renderEvents();
+populateLocationSelects(); renderAudioGuide(); loadGuideState(); renderProfilePickers(); renderStudentTypes(); renderSteps(); renderDocuments(); renderDirectory(); renderFaqs(); renderEvents();
 window.setInterval(updateCountdowns, 60000);
 
 // Back to top: scrolls the window itself instead of jumping to the sticky header (#top),
